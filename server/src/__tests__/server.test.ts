@@ -207,4 +207,36 @@ describe('Authoritative WebSocket Multiplayer Server', () => {
     friend.close();
     hostRe.close();
   });
+
+  it('grants zero-cooldown 2,000 free chip relief whenever balance drops below 1,000', async () => {
+    const c = createWsHelper(baseUrl);
+    await c.openPromise;
+    c.send({ type: 'auth', name: 'BustedFriend' });
+    const w = await c.nextOfType('welcome');
+    expect(w.profile.coins).toBe(2000);
+
+    // Create a room and buy in 1,500 so wallet drops to 500 (< 1,000)
+    c.send({
+      type: 'create_private_room',
+      name: 'Rebuy Room',
+      sb: 5,
+      bb: 10,
+      minBuyIn: 100,
+      maxBuyIn: 2000,
+      fillAiCount: 0,
+    });
+    const room = await c.nextOfType('room_created');
+    c.send({ type: 'join_table', tableId: room.tableId });
+    await c.nextOfType('table_snapshot');
+    c.send({ type: 'sit_down', seatIndex: 5, buyIn: 1500 });
+    const afterBuy = await c.nextOfType('profile_updated');
+    expect(afterBuy.profile.coins).toBe(500);
+
+    // Claim relief -> immediately adds +2,000 -> 2,500!
+    c.send({ type: 'claim_relief' });
+    const afterRelief = await c.nextOfType('profile_updated');
+    expect(afterRelief.profile.coins).toBe(2500);
+
+    c.close();
+  });
 });

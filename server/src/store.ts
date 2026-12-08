@@ -231,17 +231,11 @@ export class PersistentStore {
   claimRelief(playerId: string): { ok: boolean; message?: string; profile?: UserProfile } {
     const u = this.db.users[playerId];
     if (!u) return { ok: false, message: '未找到账号' };
-    if (u.coins >= 300) {
-      return { ok: false, message: '当前金币不少于 300，暂无需领取救济金' };
+    if (u.coins >= 1000) {
+      return { ok: false, message: '当前金币不少于 1,000，暂无需领取救济金' };
     }
-    const now = Date.now();
-    const cooldownMs = 60 * 60 * 1000; // 1 hour
-    if (now - u.lastReliefAt < cooldownMs) {
-      const mins = Math.ceil((cooldownMs - (now - u.lastReliefAt)) / 60000);
-      return { ok: false, message: `请在 ${mins} 分钟后再领取救济金` };
-    }
-    u.coins += 1000;
-    u.lastReliefAt = now;
+    u.coins += 2000;
+    u.lastReliefAt = Date.now();
     this.scheduleSave();
     return { ok: true, profile: this.toPublic(u) };
   }

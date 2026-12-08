@@ -351,7 +351,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }}
               >
                 <Coins size={15} weight="fill" color="#E5A32E" aria-hidden="true" />
-                <span>领取 1,000 救济金（余额 &lt; 300 可领）</span>
+                <span>免费领取 2,000 救济金（无冷却 · 余额 &lt; 1,000 可领）</span>
               </button>
             </div>
           </form>

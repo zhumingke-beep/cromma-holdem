@@ -52,7 +52,10 @@ export const App: React.FC = () => {
   const [showCreateRoom, setShowCreateRoom] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [buyInSeat, setBuyInSeat] = useState<number | null>(null);
+  const [buyInIsRebuy, setBuyInIsRebuy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const lastHeroSeatRef = useRef<{ tableId: string; seatIndex: number; chips: number } | null>(null);
+  const manualStandUpRef = useRef(false);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -113,6 +116,40 @@ export const App: React.FC = () => {
       inviteCode: profile.inviteCode,
     });
   }, [snapshot?.roomCode, snapshot?.name, snapshot, profile.inviteCode]);
+
+  // Auto-open 1-tap Rebuy modal right on Hero's previous seat whenever Hero busts out in an online / friend room!
+  useEffect(() => {
+    if (!snapshot || snapshot.mode === 'single') {
+      lastHeroSeatRef.current = null;
+      return;
+    }
+
+    if (snapshot.heroSeatIndex !== null) {
+      const seat = snapshot.seats[snapshot.heroSeatIndex];
+      lastHeroSeatRef.current = {
+        tableId: snapshot.tableId,
+        seatIndex: snapshot.heroSeatIndex,
+        chips: seat?.chips ?? 0,
+      };
+      manualStandUpRef.current = false;
+      return;
+    }
+
+    const prev = lastHeroSeatRef.current;
+    if (prev && prev.tableId === snapshot.tableId && prev.chips <= 0 && !manualStandUpRef.current) {
+      const preferredOpen = snapshot.seats[prev.seatIndex]?.playerId === null;
+      const targetSeat = preferredOpen
+        ? prev.seatIndex
+        : snapshot.seats.findIndex((s) => s.playerId === null);
+      lastHeroSeatRef.current = null;
+      if (targetSeat >= 0) {
+        setBuyInSeat(targetSeat);
+        setBuyInIsRebuy(true);
+      }
+    } else if (prev && prev.tableId !== snapshot.tableId) {
+      lastHeroSeatRef.current = null;
+    }
+  }, [snapshot]);
 
   const handleJoinTable = useCallback((tableId: string) => {
     clientRef.current?.joinTable(tableId);
@@ -182,11 +219,17 @@ export const App: React.FC = () => {
           onAction={handleAction}
           onShowCards={handleShowCards}
           onLeave={handleLeaveTable}
-          onStandUp={() => clientRef.current?.standUp()}
+          onStandUp={() => {
+            manualStandUpRef.current = true;
+            clientRef.current?.standUp();
+          }}
           onOpenHistory={handleOpenHistory}
           onOpenInvite={() => setShowInvite(true)}
           onOpenSettings={() => setShowSettings(true)}
-          onSitSeatClick={(seatIdx) => setBuyInSeat(seatIdx)}
+          onSitSeatClick={(seatIdx) => {
+            setBuyInIsRebuy(false);
+            setBuyInSeat(seatIdx);
+          }}
           muted={sound.muted}
           onToggleMute={handleToggleMute}
         />
@@ -255,11 +298,20 @@ export const App: React.FC = () => {
           tableName={snapshot.name}
           buyInRange={snapshot.buyInRange}
           userCoins={profile.coins}
+          isRebuy={buyInIsRebuy}
+          onClaimRelief={() => {
+            clientRef.current?.claimRelief();
+            showToast('已免费领取 2,000 救济金！');
+          }}
           onConfirm={(seatIdx, buyIn) => {
             clientRef.current?.sitDown(seatIdx, buyIn);
             setBuyInSeat(null);
+            setBuyInIsRebuy(false);
           }}
-          onClose={() => setBuyInSeat(null)}
+          onClose={() => {
+            setBuyInSeat(null);
+            setBuyInIsRebuy(false);
+          }}
         />
       )}
 
