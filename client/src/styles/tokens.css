@@ -1,0 +1,321 @@
+:root {
+  /* Core 1:1 CrommaCode Ivory Hardware Palette */
+  --bg-canvas: #FFFDFB;
+  --bg-dot: #D7D2C8;
+  --bg-surface: #FFFFFF;
+  --bg-surface-warm: #F9F6F1;
+  --bg-surface-recessed: #EFEBE3;
+  --bg-felt: #F4F1EA;
+  --bg-felt-edge: #E8E3D8;
+
+  /* Borders & Metals */
+  --border-hairline: #DDD8CE;
+  --border-bevel-light: #FFFFFF;
+  --border-bevel-dark: #C9C3B6;
+  --rail-groove: #B9B1A2;
+  --brass-bright: #DFBD69;
+  --brass-mid: #CAA046;
+  --brass-deep: #9B7831;
+  --brass-pin: #B49450;
+
+  /* Ink & Typography */
+  --ink-primary: #1A150F;
+  --ink-secondary: #5D564C;
+  --ink-muted: #8C8478;
+  --ink-card-black: #14161B;
+  --ink-card-red: #D91E2B;
+  --ink-card-blue: #1463D4;
+  --ink-card-green: #14803C;
+
+  /* Cards */
+  --card-stock: #FFFFFF;
+  --card-stock-warm: #FAF7F0;
+  --card-border: #ADA496;
+  --card-ace-gold-1: #F3D99B;
+  --card-ace-gold-2: #EAC685;
+  --card-ace-gold-3: #D8AD5C;
+  --card-back-gold: #EBB751;
+  --card-back-trim: #E4C584;
+
+  /* Betting Deck & Semantic Switches */
+  --switch-fold-top: #C7615D;
+  --switch-fold-bot: #A94541;
+  --switch-call-top: #FCE09B;
+  --switch-call-bot: #F3C365;
+  --switch-dark-top: #37322B;
+  --switch-dark-bot: #1F1B16;
+  --switch-disabled-bg: #EAE5DC;
+  --switch-disabled-ink: #ACA497;
+
+  /* Status & Turn LEDs */
+  --led-green: #2A9B4F;
+  --led-green-glow: rgba(42, 155, 79, 0.55);
+  --led-red: #DC2B2B;
+  --led-red-glow: rgba(220, 43, 43, 0.55);
+  --led-amber: #F5A623;
+
+  /* Action Pills */
+  --pill-call-bg: #3B8CE6;
+  --pill-call-rim: #3AC3F5;
+  --pill-raise-bg: #F8BA32;
+  --pill-fold-bg: #DED6C9;
+  --pill-fold-bevel: #908B83;
+  --pill-check-bg: #1A150F;
+  --pill-allin-bg: #EE2627;
+
+  /* Typography */
+  --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-card-rank: 'Outfit', 'DIN Alternate', 'SF Pro Display', -apple-system, 'Segoe UI', sans-serif;
+  --font-card-ten: 'Barlow Condensed', 'DIN Condensed', 'Outfit', sans-serif;
+  --font-serif-card: var(--font-card-rank);
+
+  /* Safe area insets */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Responsive 4-Column Leaderboard Grid (1:1 CrommaCode) */
+.lb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 960px) {
+  .lb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .lb-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qr-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+::selection {
+  background: rgba(202, 160, 70, 0.28);
+  color: var(--ink-primary);
+}
+
+/* Custom tactile scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(155, 145, 130, 0.35);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 145, 130, 0.55);
+}
+
+/* Drafting Mat Dot Grid Background (exact CrommaCode canvas) */
+.drafting-mat {
+  background-color: var(--bg-canvas);
+  background-image: radial-gradient(var(--bg-dot) 1.05px, transparent 1.05px);
+  background-size: 16px 16px;
+}
+
+/* Molded Ceramic Hardware Chassis with subtle corner rivets */
+.hw-chassis {
+  position: relative;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F4EE 100%);
+  border: 1px solid #DCD6CA;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 -1px 0 rgba(178, 168, 152, 0.35) inset,
+    0 6px 18px rgba(42, 34, 22, 0.08),
+    0 1.5px 3px rgba(42, 34, 22, 0.06);
+}
+
+.hw-chassis-rivets::before,
+.hw-chassis-rivets::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 4px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 2px 2px, #C7C0B3 1.4px, transparent 1.7px),
+    radial-gradient(circle at calc(100% - 2px) 2px, #C7C0B3 1.4px, transparent 1.7px);
+}
+.hw-chassis-rivets::before { top: 5px; }
+.hw-chassis-rivets::after { bottom: 5px; }
+
+/* Recessed Dark-Beveled Hardware Key-Well Socket (OP-1 / CrommaCode signature detail!) */
+.hw-keywell {
+  position: relative;
+  padding: 3px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #C7C0B3 0%, #D9D3C7 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(28, 22, 12, 0.24),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Tactile Physical Pushbutton */
+.hw-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+  border: 1px solid #CBC4B6;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3EFE7 100%);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 2px 0 #D5CEC0,
+    0 3px 6px rgba(32, 26, 18, 0.09);
+  transition: transform 90ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 90ms ease, filter 120ms ease;
+}
+
+.hw-btn:hover:not(:disabled) {
+  filter: brightness(1.02);
+}
+
+.hw-btn:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow:
+    0 1px 2px rgba(32, 26, 18, 0.12) inset,
+    0 0.5px 0 #D5CEC0;
+}
+
+.hw-btn:focus-visible {
+  outline: 2px solid var(--brass-mid);
+  outline-offset: 2px;
+}
+
+.hw-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+  box-shadow: 0 1px 0 #DED8CC;
+}
+
+/* Hazard Diagonal Stripe Pattern (All-In button bottom trim & All-In seat pod) */
+.hazard-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #DC2B2B 0px,
+    #DC2B2B 5px,
+    #FFFDFB 5px,
+    #FFFDFB 10px
+  );
+}
+
+/* Crackled Porcelain Tabletop Texture */
+.porcelain-felt {
+  background-color: var(--bg-felt);
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 253, 249, 0.65) 0%, rgba(235, 229, 217, 0.55) 72%, rgba(214, 206, 191, 0.6) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23D8D0C1' stroke-width='0.75' opacity='0.52'%3E%3Cpath d='M0 42 L48 56 L92 18 L144 36 L190 8 L260 42'/%3E%3Cpath d='M48 56 L72 118 L24 162 L0 148'/%3E%3Cpath d='M92 18 L128 88 L178 106 L218 68 L260 90'/%3E%3Cpath d='M128 88 L72 118 L116 178 L168 164 L178 106'/%3E%3Cpath d='M24 162 L64 218 L116 178 L142 238 L198 214 L168 164'/%3E%3Cpath d='M218 68 L242 152 L198 214 L260 236'/%3E%3Cpath d='M64 218 L42 260 M142 238 L148 260 M190 8 L194 0 M92 18 L86 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: cover, 260px 260px;
+}
+
+/* Keyframes */
+@keyframes orbit-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pill-pop {
+  0% { transform: translate(-50%, 6px) scale(0.72); opacity: 0; }
+  14% { transform: translate(-50%, 0) scale(1.06); opacity: 1; }
+  22% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  80% { transform: translate(-50%, -2px) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -6px) scale(0.88); opacity: 0; }
+}
+
+@keyframes card-deal-in {
+  0% { transform: translateY(-20px) scale(0.84); opacity: 0; }
+  65% { transform: translateY(2px) scale(1.015); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes card-sheen-sweep {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  25% { opacity: 0.72; }
+  100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes card-win-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(224, 170, 56, 0.85), 0 8px 20px rgba(210, 152, 36, 0.28); }
+  50% { box-shadow: 0 0 0 3px rgba(245, 198, 86, 1), 0 12px 26px rgba(224, 168, 42, 0.44); }
+}
+
+@keyframes table-allin-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-2.5px, 1.5px, 0); }
+  40% { transform: translate3d(2.5px, -1.5px, 0); }
+  60% { transform: translate3d(-1.5px, -1px, 0); }
+  80% { transform: translate3d(1.5px, 1px, 0); }
+}
+
+.hero-card-interactive {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
+}
+.hero-card-interactive:hover {
+  transform: translateY(-6px) scale(1.03);
+}
+
+@keyframes receipt-extrude {
+  0% { clip-path: inset(0 0 100% 0); transform: translateY(-8px); opacity: 0.7; }
+  100% { clip-path: inset(0 0 0% 0); transform: translateY(0); opacity: 1; }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.95; }
+  85% { opacity: 0.75; }
+  100% { transform: translateY(110px) rotate(240deg); opacity: 0; }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

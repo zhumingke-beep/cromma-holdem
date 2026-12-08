@@ -1,0 +1,18 @@
+# Render Blueprint — 1-Click Cloud Deploy (Free tier supported, auto HTTPS + WSS)
+services:
+  - type: web
+    name: cromma-holdem
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /app/data
+      - key: WECHAT_APP_ID
+        sync: false
+      - key: WECHAT_APP_SECRET
+        sync: false

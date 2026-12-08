@@ -1,0 +1,18 @@
+{
+  "name": "Cromma Hold'em — 机械德州扑克",
+  "short_name": "Cromma Hold'em",
+  "description": "1:1 复刻 CrommaCode 工业拟物美学德州扑克：机械发牌臂、彩虹激光弃牌、百枚筹码爆发、热敏小票结算与好友实时联网对战。",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFDFB",
+  "theme_color": "#FFFDFB",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

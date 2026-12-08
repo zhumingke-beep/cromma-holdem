@@ -1,0 +1,40 @@
+services:
+  holdem:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: cromma-holdem
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3888"
+      DATA_DIR: /app/data
+      # 可选：若拥有已认证微信服务号，填入以下两项即可启用微信转发自定义卡片封面
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+    volumes:
+      - ./data:/app/data
+    expose:
+      - "3888"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: cromma-caddy
+    restart: unless-stopped
+    depends_on:
+      holdem:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?请在 .env 中配置您的域名，例如 DOMAIN=poker.yourdomain.com}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

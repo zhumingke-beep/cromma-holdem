@@ -1,0 +1,29 @@
+# Fly.io Production Config (Hong Kong region for ultra-low WeChat latency)
+app = "cromma-holdem"
+primary_region = "hkg"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3888"
+  DATA_DIR = "/app/data"
+
+[http_service]
+  internal_port = 3888
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/api/health"
+    timeout = "5s"
+
+[[mounts]]
+  source = "holdem_data"
+  destination = "/app/data"

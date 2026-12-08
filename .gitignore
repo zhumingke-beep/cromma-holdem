@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+**/dist/
+*.tsbuildinfo
+
+# Local runtime data & secrets
+.env
+.env.*
+!.env.deploy.example
+!client/.env.example
+data/
+server/data/
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Native mobile generated builds
+client/android/
+client/ios/

@@ -1,0 +1,18 @@
+# Automatic Let's Encrypt HTTPS + Native WSS WebSocket Proxy for WeChat H5
+{$DOMAIN} {
+  encode zstd gzip
+
+  # WebSocket endpoint (/ws) — Caddy 2 natively supports WebSocket upgrades & long-lived streams
+  @ws path /ws
+  reverse_proxy @ws holdem:3888 {
+    flush_interval -1
+  }
+
+  # Static H5 + REST APIs
+  reverse_proxy holdem:3888
+
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+  }
+}
