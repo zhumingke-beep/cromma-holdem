@@ -173,9 +173,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* 1. 声音与震动 (1:1 CrommaCode 声音 sliders + Haptics) */}
           <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 800, color: '#1A150F' }}>
-              <SpeakerHigh size={16} weight="duotone" color="#B88424" aria-hidden="true" />
-              <span>声音与触觉反馈</span>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 800, color: '#1A150F' }}>
+                <SpeakerHigh size={16} weight="duotone" color="#B88424" aria-hidden="true" />
+                <span>声音与触觉反馈</span>
+              </div>
+              <button
+                type="button"
+                className="hw-btn"
+                onClick={() => {
+                  onSoundChange({ muted: false });
+                  mechAudio.playTestSequence();
+                }}
+                style={{
+                  height: 28,
+                  padding: '0 10px',
+                  fontSize: 11.5,
+                  background: '#FDF4DC',
+                  borderColor: '#D6B25E',
+                  color: '#734E09',
+                }}
+              >
+                试听音效
+              </button>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

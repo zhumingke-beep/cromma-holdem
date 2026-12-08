@@ -16,20 +16,26 @@ const DEFAULT_SOUND: SoundSettings = {
   haptics: true,
 };
 
+// 44-byte silent PCM WAV used to switch iOS Safari / WeChat WKWebView out of ringer-muted Ambient audio session
+const SILENT_WAV_DATA_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
 /**
  * Studio Procedural Foley & Mechanical Audio Synthesizer
- * - Master DynamicsCompressor prevents clipping during 18-chip All-In cascades
+ * - iOS/WeChat ringer-switch bypass via AudioSession('playback') + silent HTML5 <audio> unlock
+ * - Master soft brickwall DynamicsCompressor + 2.4x output gain for crisp loudness on phone & PC speakers
  * - Subtle 0.16s Porcelain-Tabletop Room Convolver adds authentic physical warmth
- * - Global first-gesture unlock guarantees instant playback on iOS/Android/WeChat WebView
  */
 class MechanicalAudioEngine {
   private ctx: AudioContext | null = null;
   private masterBus: GainNode | null = null;
   private dryBus: GainNode | null = null;
   private wetBus: GainNode | null = null;
+  private silentEl: HTMLAudioElement | null = null;
   private settings: SoundSettings = { ...DEFAULT_SOUND };
   private noiseBuffer: AudioBuffer | null = null;
   private unlockBound = false;
+  private iosSessionUnlocked = false;
 
   constructor() {
     try {
@@ -43,35 +49,84 @@ class MechanicalAudioEngine {
     this.bindGestureUnlock();
   }
 
+  /** Must be invoked synchronously inside a click / touchend / keydown user gesture on iOS/WeChat */
+  unlockFromGesture(): void {
+    if (typeof window === 'undefined' || this.settings.muted) return;
+
+    // 1. iOS 17+ AudioSession API: play sound even when hardware side Silent switch is ON!
+    try {
+      const nav = navigator as unknown as { audioSession?: { type: string } };
+      if (nav.audioSession && nav.audioSession.type !== 'playback') {
+        nav.audioSession.type = 'playback';
+      }
+    } catch {
+      // ignore on browsers without AudioSession API
+    }
+
+    // 2. Legacy iOS / WeChat WKWebView silent <audio> kick to activate playback channel
+    if (!this.iosSessionUnlocked) {
+      try {
+        if (!this.silentEl) {
+          const el = document.createElement('audio');
+          el.setAttribute('playsinline', '');
+          el.setAttribute('webkit-playsinline', '');
+          el.preload = 'auto';
+          el.src = SILENT_WAV_DATA_URI;
+          el.volume = 0.01;
+          this.silentEl = el;
+        }
+        const p = this.silentEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            this.iosSessionUnlocked = true;
+          }).catch(() => {});
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    // 3. Init & resume Web AudioContext + fire synchronous 1-sample WebKit buffer unlock
+    const ctx = this.initAudioGraph();
+    if (!ctx) return;
+    if (ctx.state !== 'running') {
+      ctx.resume().catch(() => {});
+    }
+    try {
+      const dummy = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const src = ctx.createBufferSource();
+      src.buffer = dummy;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {
+      // ignore
+    }
+  }
+
   private bindGestureUnlock(): void {
     if (this.unlockBound || typeof window === 'undefined') return;
     this.unlockBound = true;
-    const unlock = () => {
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      } else if (!this.ctx && !this.settings.muted) {
-        this.initAudioGraph();
-      }
-      if (this.ctx && this.ctx.state === 'running') {
-        window.removeEventListener('pointerdown', unlock);
-        window.removeEventListener('touchstart', unlock);
-        window.removeEventListener('touchend', unlock);
-        window.removeEventListener('keydown', unlock);
+    const onGesture = () => {
+      this.unlockFromGesture();
+      if (this.ctx && this.ctx.state === 'running' && this.iosSessionUnlocked) {
+        window.removeEventListener('click', onGesture, true);
+        window.removeEventListener('touchend', onGesture, true);
+        window.removeEventListener('pointerdown', onGesture, true);
+        window.removeEventListener('keydown', onGesture, true);
       }
     };
-    window.addEventListener('pointerdown', unlock, { passive: true });
-    window.addEventListener('touchstart', unlock, { passive: true });
-    window.addEventListener('touchend', unlock, { passive: true });
-    window.addEventListener('keydown', unlock, { passive: true });
+    // Capture phase ensures audio unlocks BEFORE React button onClick handlers schedule sound!
+    window.addEventListener('click', onGesture, true);
+    window.addEventListener('touchend', onGesture, true);
+    window.addEventListener('pointerdown', onGesture, true);
+    window.addEventListener('keydown', onGesture, true);
 
-    // WeChat built-in WebView automatic audio bridge unlock + foreground resume
+    // WeChat built-in WebView automatic audio bridge unlock + foreground resume (handles iOS 'interrupted'!)
     document.addEventListener('WeixinJSBridgeReady', () => {
-      if (!this.settings.muted) {
-        this.initAudioGraph();
-      }
+      this.unlockFromGesture();
     });
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && this.ctx && this.ctx.state === 'suspended' && !this.settings.muted) {
+      if (document.visibilityState === 'visible' && this.ctx && this.ctx.state !== 'running' && !this.settings.muted) {
         this.ctx.resume().catch(() => {});
       }
     });
@@ -87,22 +142,22 @@ class MechanicalAudioEngine {
       const ctx = new AC();
       this.ctx = ctx;
 
-      // Master limiter/compressor for crisp punch without distortion
+      // Master soft brickwall limiter: crisp, punchy loudness with zero clipping during 18-chip All-In!
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -10;
-      comp.knee.value = 18;
-      comp.ratio.value = 6;
-      comp.attack.value = 0.003;
-      comp.release.value = 0.12;
+      comp.threshold.value = -3;
+      comp.knee.value = 12;
+      comp.ratio.value = 10;
+      comp.attack.value = 0.002;
+      comp.release.value = 0.1;
       comp.connect(ctx.destination);
 
       const master = ctx.createGain();
-      master.gain.value = 1.0;
+      master.gain.value = 2.6;
       master.connect(comp);
       this.masterBus = master;
 
       const dry = ctx.createGain();
-      dry.gain.value = 0.92;
+      dry.gain.value = 0.96;
       dry.connect(master);
       this.dryBus = dry;
 
@@ -123,14 +178,14 @@ class MechanicalAudioEngine {
         wetFilter.type = 'lowpass';
         wetFilter.frequency.value = 3400;
         const wet = ctx.createGain();
-        wet.gain.value = 0.22;
+        wet.gain.value = 0.24;
         conv.connect(wetFilter).connect(wet).connect(master);
         this.wetBus = conv as unknown as GainNode;
       } catch {
         this.wetBus = null;
       }
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running') {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
@@ -631,6 +686,15 @@ class MechanicalAudioEngine {
     this.route(g, false);
     osc.start(now);
     osc.stop(now + 0.026);
+  }
+
+  /** Preview crisp test sequence (key click + card flip + clay chips) from Settings */
+  playTestSequence(): void {
+    this.unlockFromGesture();
+    this.playKeyClick(1.1);
+    this.playCardFlip(0.12);
+    window.setTimeout(() => this.playChipClink(4), 240);
+    window.setTimeout(() => this.playChime(false), 480);
   }
 
   /** Warm harmonic brass/Rhodes bell on Hero turn OR uplifting major-9 fanfare on win */

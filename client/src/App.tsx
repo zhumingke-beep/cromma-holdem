@@ -153,7 +153,14 @@ export const App: React.FC = () => {
   }, []);
 
   const handleToggleMute = useCallback(() => {
-    setSound((prev) => mechAudio.updateSettings({ muted: !prev.muted }));
+    setSound((prev) => {
+      const next = mechAudio.updateSettings({ muted: !prev.muted });
+      if (!next.muted) {
+        mechAudio.unlockFromGesture();
+        mechAudio.playChime(false);
+      }
+      return next;
+    });
   }, []);
 
   const handleServerUrlChange = useCallback(
